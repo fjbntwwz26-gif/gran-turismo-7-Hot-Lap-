@@ -129,10 +129,12 @@ td {
 th {
   color: #70bdff;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 td {
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .muted {
@@ -256,13 +258,19 @@ footer {
           <th>DRIVER</th>
           <th>CAR</th>
           <th>LAP TIME</th>
+          <th>GAP</th>
+          <th>INT</th>
         </tr>
       </thead>
       <tbody id="laps">
-        <tr><td colspan="4">Loading…</td></tr>
+        <tr><td colspan="6">Loading…</td></tr>
       </tbody>
     </table>
   </div>
+
+  <p class="muted">
+    GAP = difference from 1st place · INT = difference from the driver directly above
+  </p>
 </section>
 
 <section class="panel">
@@ -498,7 +506,7 @@ function showLeaderboard() {
   if (!filtered.length) {
     const row = body.insertRow();
     const cell = row.insertCell();
-    cell.colSpan = 4;
+    cell.colSpan = 6;
     cell.textContent = "No lap times found for this selection.";
     return;
   }
@@ -506,11 +514,21 @@ function showLeaderboard() {
   filtered.forEach((lap, index) => {
     const row = body.insertRow();
 
+    const gap = index === 0
+      ? "—"
+      : "+" + formatTime(lap.lap_time_ms - filtered[0].lap_time_ms);
+
+    const interval = index === 0
+      ? "—"
+      : "+" + formatTime(lap.lap_time_ms - filtered[index - 1].lap_time_ms);
+
     [
       index + 1,
       lap.drivers?.name || findName(drivers, lap.driver_id),
       lap.cars?.name || findName(cars, lap.car_id),
-      formatTime(lap.lap_time_ms)
+      formatTime(lap.lap_time_ms),
+      gap,
+      interval
     ].forEach(value => {
       row.insertCell().textContent = value;
     });
